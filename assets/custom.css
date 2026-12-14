@@ -1199,7 +1199,7 @@ html:not(.js) .orbit-node {
 
 @media (max-width: 600px) {
     .orbit {
-        --core: 54%;
+        --core: 46%;
     }
 
     .node-icon {

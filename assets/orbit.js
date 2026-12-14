@@ -256,15 +256,19 @@
             }
 
             // Anchor the icon (not the label) on the position for tool nodes.
-            var anchorY = n.h / 2;
-            if (n.ring === 'outer' && n.iconR) anchorY = n.el.classList.contains('label-above') ? n.h - n.iconR : n.iconR;
+            n.anchorY = n.h / 2;
+            if (n.ring === 'outer' && n.iconR) n.anchorY = n.el.classList.contains('label-above') ? n.h - n.iconR : n.iconR;
+            n.tx = tx;
+            n.ty = ty;
+        });
 
-            // Never let a bubble (hovered, grown or dragged) cover the photo.
-            if (n.appear >= 1) {
-                var safe = keepOffCore(tx, ty, n, anchorY, c);
-                tx = safe.x;
-                ty = safe.y;
-            }
+        // Bubbles never overlap each other, never cover the photo and stay inside the stage.
+        if (nodes.every(function (n) { return n.appear >= 1; })) separate(c);
+
+        nodes.forEach(function (n) {
+            var tx = n.tx;
+            var ty = n.ty;
+            var anchorY = n.anchorY;
 
             // Ease towards the target once placed, so drags, drops and resets glide.
             if (!n.placed) {
@@ -279,6 +283,53 @@
 
             n.el.style.transform = 'translate(' + (n.x - n.w / 2).toFixed(1) + 'px,' + (n.y - anchorY).toFixed(1) + 'px)';
         });
+    }
+
+    // Box of a node around a target point, with room for the hover scale.
+    function box(n, x, y) {
+        var grow = 1 + 0.16 * n.hover;
+        var hw = (n.w * grow) / 2;
+        return { l: x - hw, r: x + hw, t: y - n.anchorY * grow, b: y + (n.h - n.anchorY) * grow };
+    }
+
+    function separate(c) {
+        var pad = 8;
+        for (var it = 0; it < 14; it++) {
+            for (var i = 0; i < nodes.length; i++) {
+                for (var j = i + 1; j < nodes.length; j++) {
+                    var a = nodes[i];
+                    var b = nodes[j];
+                    var A = box(a, a.tx, a.ty);
+                    var B = box(b, b.tx, b.ty);
+                    var ox = Math.min(A.r, B.r) - Math.max(A.l, B.l) + pad;
+                    var oy = Math.min(A.b, B.b) - Math.max(A.t, B.t) + pad;
+                    if (ox <= 0 || oy <= 0) continue;
+                    // The bubble being dragged or hovered stays put; the other one moves aside.
+                    var fa = a.dragging || a.hovered ? 0 : b.dragging || b.hovered ? 1 : 0.5;
+                    var fb = 1 - fa;
+                    if (ox < oy) {
+                        var sx = (A.l + A.r) / 2 < (B.l + B.r) / 2 ? -1 : 1;
+                        a.tx += sx * ox * fa;
+                        b.tx -= sx * ox * fb;
+                    } else {
+                        var sy = (A.t + A.b) / 2 < (B.t + B.b) / 2 ? -1 : 1;
+                        a.ty += sy * oy * fa;
+                        b.ty -= sy * oy * fb;
+                    }
+                }
+            }
+            nodes.forEach(function (n) {
+                var safe = keepOffCore(n.tx, n.ty, n, n.anchorY, c);
+                var B = box(n, safe.x, safe.y);
+                var m = 4;
+                if (B.l < m) safe.x += m - B.l;
+                if (B.r > size - m) safe.x -= B.r - (size - m);
+                if (B.t < m) safe.y += m - B.t;
+                if (B.b > size - m) safe.y -= B.b - (size - m);
+                n.tx = safe.x;
+                n.ty = safe.y;
+            });
+        }
     }
 
     // Pushes a node box (with room for the hover scale) out of the photo circle.
