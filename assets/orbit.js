@@ -251,6 +251,17 @@
                 ty = c + Math.sin(angle) * ry * ease + bobY + pointer.y * depth * motion;
             }
 
+            // Anchor the icon (not the label) on the position for tool nodes.
+            var anchorY = n.h / 2;
+            if (n.ring === 'outer' && !small) anchorY = n.el.classList.contains('label-above') ? n.h - 24 : 24;
+
+            // Never let a bubble (hovered, grown or dragged) cover the photo.
+            if (n.appear >= 1) {
+                var safe = keepOffCore(tx, ty, n, anchorY, c);
+                tx = safe.x;
+                ty = safe.y;
+            }
+
             // Ease towards the target once placed, so drags, drops and resets glide.
             if (!n.placed) {
                 n.x = tx;
@@ -262,11 +273,36 @@
                 n.y += (ty - n.y) * k;
             }
 
-            // Anchor the icon (not the label) on the position for tool nodes.
-            var anchorY = n.h / 2;
-            if (n.ring === 'outer' && !small) anchorY = n.el.classList.contains('label-above') ? n.h - 24 : 24;
             n.el.style.transform = 'translate(' + (n.x - n.w / 2).toFixed(1) + 'px,' + (n.y - anchorY).toFixed(1) + 'px)';
         });
+    }
+
+    // Pushes a node box (with room for the hover scale) out of the photo circle.
+    var coreEl = stage.querySelector('.orbit-core');
+    function keepOffCore(x, y, n, anchorY, c) {
+        var R = (coreEl ? coreEl.offsetWidth / 2 : size * 0.27) + 12;
+        var grow = 1.18;
+        var hw = (n.w * grow) / 2;
+        var top = y - anchorY * grow;
+        var bottom = top + n.h * grow;
+        for (var k = 0; k < 3; k++) {
+            var nx = clamp(c, x - hw, x + hw);
+            var ny = clamp(c, top, bottom);
+            var dx = nx - c;
+            var dy = ny - c;
+            var d = Math.hypot(dx, dy);
+            if (d >= R) break;
+            var push = R - d + 1;
+            if (d < 0.5) { // the photo centre is inside the box: push the whole box out
+                dx = x - c; dy = y - c; d = Math.hypot(dx, dy) || 1;
+                push = R + Math.max(hw, n.h);
+            }
+            x += (dx / d) * push;
+            y += (dy / d) * push;
+            top += (dy / d) * push;
+            bottom += (dy / d) * push;
+        }
+        return { x: x, y: y };
     }
 
     function rgba(hex, a) {

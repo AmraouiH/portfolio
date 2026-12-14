@@ -6,7 +6,7 @@
   year: 2021
   nuget: EntityFieldsAnalyser
   github: https://github.com/AmraouiH/Entity-Field-Analyser
-  downloads: 58640
+  downloads: 59000
   featured: true
   summary: >-
     A health report for any table: checks how much each field is actually used and shows it in charts,
@@ -18,7 +18,7 @@
   year: 2021
   nuget: BulkPrefixSuffixFieldsName
   github: https://github.com/AmraouiH/Prefix-Suffix-Fields-Name
-  downloads: 20233
+  downloads: 21000
   featured: true
   summary: >-
     Adds a prefix or suffix to the display names of many fields in one go, instead of editing them one by one.
@@ -29,7 +29,7 @@
   year: 2026
   nuget: DataverseCartographer
   github: https://github.com/AmraouiH/DataverseCartographer
-  downloads: 157
+  downloads: 450
   summary: >-
     An interactive map of a Dataverse org: tables and 1:N, N:1, N:N relationships filtered by solution or app,
     table → step → plugin chains from static assembly analysis, and form event → library → Web API chains.
@@ -41,7 +41,7 @@
   year: 2026
   nuget: SystemJobsDoctor
   github: https://github.com/AmraouiH/SystemJobsDoctor
-  downloads: 115
+  downloads: 350
   summary: >-
     Diagnoses and cleans up system jobs: exact counts past the 50,000-row aggregate limit, errors grouped by cause,
     plugin trace logs by correlation id, and bulk resume, cancel, postpone or delete with ExecuteMultiple.
@@ -52,7 +52,7 @@
   year: 2026
   nuget: DataverseRecordRecovery
   github: https://github.com/AmraouiH/DataverseRecordRecovery
-  downloads: 355
+  downloads: 800
   summary: >-
     Restores deleted records from the audit history with their original GUID, including cascade-deleted children,
     N:N associations, lookups and status. Shows the full restore plan before writing anything.
@@ -63,7 +63,7 @@
   year: 2026
   nuget: SolutionComponentExtractor
   github: https://github.com/AmraouiH/SolutionComponentExtractor
-  downloads: 440
+  downloads: 650
   summary: >-
     Builds a sub-solution from an exported unmanaged solution to ship only a hotfix or one feature:
     pick components, preview customizations.xml live, clean dependencies, then export the .zip or import it directly.

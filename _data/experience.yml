@@ -1,14 +1,43 @@
+- role: Tech Lead Dynamics 365 / Azure / AI
+  company: Freelance · Real estate client
+  period: Jun 2025 – Present
+  summary: Technical lead on a Dynamics 365 v9.2 project for customers, investments and cases, bringing AI into the CRM and the delivery process.
+  points:
+    - Copilot Studio AI agents connected to Dynamics 365 through Power Automate, including a sentiment agent on Cases that writes a score back to the record for prioritisation and escalation.
+    - AI code review on pull requests with Claude Code, enforcing Dynamics 365, C# and JavaScript conventions and catching regressions before merge.
+    - Claude Code agents that speed up delivery end to end, from analysis to Playwright browser tests and documentation.
+    - Power Apps Generative Page giving a 360° view of Azure Functions, topics and queues, Data Factory and Blob Storage.
+    - Best practices (conventions, ALM, security, performance), code reviews, developer coaching and architecture decisions.
+  stack: [Dynamics 365, Copilot Studio, Claude Code, Power Automate, Azure, Azure DevOps, Playwright]
+
+- role: Dynamics 365 / Azure Technical Consultant
+  company: Gestisoft · Legio 365
+  period: Jun 2024 – Jun 2025
+  summary: Dynamics 365 product vendor: SharePoint document management inside Dynamics CRM.
+  points:
+    - SharePoint integration through Azure app registration, authentication and SharePoint API calls.
+    - Configured from dedicated CRM tables, with no technical work on the client side.
+    - C# plugins, JavaScript, packaging and delivery of the Legio 365 solutions.
+  stack: [Dynamics 365, SharePoint Online, Entra ID, C#, JavaScript]
+
 - role: Dynamics 365 / Azure Technical Consultant
   company: Freelance · Real estate client
-  period: Feb 2023 – Present
+  period: Jan 2023 – Jun 2025
   summary: Dynamics 365 v9.2 for customers, investments and cases.
   points:
-    - Built an AI sentiment agent on Cases with Copilot Studio and Power Automate, so support teams can prioritise and escalate.
-    - Set up AI code review on pull requests with Claude Code to enforce Dynamics 365, C# and JavaScript conventions.
-    - Designed a Power Apps Generative Page giving a 360° view of Azure resources for monitoring.
-    - Plugins, workflows, JavaScript, PCF, Azure Functions, Service Bus, Data Factory and Blob Storage.
-    - Integrations with Adobe Campaign, web and back-office systems; CI/CD pipelines and releases.
-  stack: [Dynamics 365, Azure, C#, JavaScript, Copilot Studio, Claude Code, Terraform]
+    - Plugins, workflows, JavaScript, PCF, C# / SQL batches and the Customer Service module rollout.
+    - Azure Functions (HTTP, timer, queue), Service Bus topics and queues, Data Factory and Blob Storage.
+    - Integrations with Adobe Campaign, web and back-office systems, and monitoring of the traffic between them.
+    - Releases, CI/CD pipelines, branch management and follow-up of product bugs with Microsoft.
+  stack: [Dynamics 365, Azure, C#, JavaScript, SQL Server, Terraform]
+
+- role: Dynamics CRM Technical Consultant
+  company: FCBA · 1-week mission
+  period: Nov 2023
+  summary: Rewrote the CRM differential export job in C# from legacy SQL scripts.
+  points:
+    - Companies, contacts and markets exported as three XML files consumed by Talend.
+  stack: [Dynamics CRM, C#, SQL Server, XML, Talend]
 
 - role: Power Platform Consultant
   company: Freelance · Education
@@ -26,6 +55,7 @@
   summary: Three projects on Dynamics CRM 2016 v8.2, then v9.1.
   points:
     - "Ariane: customers, transfers and campaigns. Plugins, SSRS, SSIS and C# batches, ClickDimensions, Aspose and Spire."
+    - "ProductInfo: banking data management, SSIS flows and VisualCron scheduling."
     - "Wealth Dynamix: WDX product integration, SSIS sync, SharePoint documents, PhantomPDF document generation."
     - Migration to v9.1 and CI/CD release pipelines.
   stack: [Dynamics CRM, C#, SQL Server, SSIS, SSRS, Azure DevOps]
