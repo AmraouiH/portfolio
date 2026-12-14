@@ -13,7 +13,7 @@
 - role: Dynamics 365 / Azure Technical Consultant
   company: Gestisoft · Legio 365
   period: Jun 2024 – Jun 2025
-  summary: Dynamics 365 product vendor: SharePoint document management inside Dynamics CRM.
+  summary: "Dynamics 365 product vendor: SharePoint document management inside Dynamics CRM."
   points:
     - SharePoint integration through Azure app registration, authentication and SharePoint API calls.
     - Configured from dedicated CRM tables, with no technical work on the client side.
