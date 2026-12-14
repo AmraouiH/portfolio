@@ -203,7 +203,7 @@ layout: default
             {% for job in site.data.experience %}
             <article class="card timeline-item reveal">
                 <div class="timeline-head">
-                    <h3>{{ job.role }}</h3>
+                    <h3>{{ job.role }}<span class="tech-icons">{% assign shown = '' %}{% for s in job.stack %}{% assign ic = site.data.tech_icons[s] %}{% if ic %}{% capture key %}|{{ ic }}|{% endcapture %}{% unless shown contains key %}{% assign shown = shown | append: key %}<img src="{{ '/assets/img/tech/' | append: ic | append: '.svg' | relative_url }}" alt="{{ s }}" title="{{ s }}" width="22" height="22" loading="lazy" />{% endunless %}{% endif %}{% endfor %}</span></h3>
                     <span class="period">{{ job.period }}</span>
                 </div>
                 <div class="company">{{ job.company }}</div>

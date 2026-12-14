@@ -1,0 +1,21 @@
+# Stack name (as written in experience.yml) -> icon file in assets/img/tech/
+"Dynamics 365": dynamics365
+"Dynamics CRM": dynamics365
+"Dynamics CRM 2016": dynamics365
+"Copilot Studio": copilotstudio
+"Claude Code": claude
+"Power Apps": powerapps
+"Power Automate": powerautomate
+"Power BI": powerbi
+"Azure": azure
+"Azure DevOps": azuredevops
+"Entra ID": entraid
+"SharePoint Online": sharepoint
+"Playwright": playwright
+"C#": csharp
+"JavaScript": javascript
+"SQL Server": sqlserver
+"SSIS": ssis
+"Terraform": terraform
+"ASP.NET MVC 5": dotnet
+"WCF": dotnet
