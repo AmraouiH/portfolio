@@ -98,6 +98,8 @@
         nodes.forEach(function (n) {
             n.w = n.el.offsetWidth;
             n.h = n.el.offsetHeight;
+            var icon = n.el.querySelector('.node-icon');
+            n.iconR = icon ? icon.offsetWidth / 2 : 0;
         });
     }
 
@@ -229,8 +231,10 @@
 
         nodes.forEach(function (n) {
             var depth = n.ring === 'outer' ? 18 : 10;
-            var bobX = Math.sin(t * n.speed + n.phase) * 6 * motion;
-            var bobY = Math.cos(t * n.speed * 0.8 + n.phase) * 8 * motion;
+            // A hovered bubble holds still so it does not slip away from the pointer.
+            var still = motion * (1 - n.hover);
+            var bobX = Math.sin(t * n.speed + n.phase) * 6 * still;
+            var bobY = Math.cos(t * n.speed * 0.8 + n.phase) * 8 * still;
             var tx;
             var ty;
 
@@ -238,8 +242,8 @@
                 tx = n.custom.fx * size;
                 ty = n.custom.fy * size;
                 if (!n.dragging) {
-                    tx += bobX + pointer.x * depth * motion;
-                    ty += bobY + pointer.y * depth * motion;
+                    tx += bobX + pointer.x * depth * still;
+                    ty += bobY + pointer.y * depth * still;
                 }
             } else {
                 var angle = n.baseAngle + (n.ring === 'outer' ? drift : -drift * 1.4);
@@ -247,13 +251,13 @@
                 var ry = n.ring === 'outer' ? r.ry : r.inner;
                 // Entrance: nodes fly out from the core.
                 var ease = 1 - Math.pow(1 - n.appear, 3);
-                tx = c + Math.cos(angle) * rx * ease + bobX + pointer.x * depth * motion;
-                ty = c + Math.sin(angle) * ry * ease + bobY + pointer.y * depth * motion;
+                tx = c + Math.cos(angle) * rx * ease + bobX + pointer.x * depth * still;
+                ty = c + Math.sin(angle) * ry * ease + bobY + pointer.y * depth * still;
             }
 
             // Anchor the icon (not the label) on the position for tool nodes.
             var anchorY = n.h / 2;
-            if (n.ring === 'outer' && !small) anchorY = n.el.classList.contains('label-above') ? n.h - 24 : 24;
+            if (n.ring === 'outer' && n.iconR) anchorY = n.el.classList.contains('label-above') ? n.h - n.iconR : n.iconR;
 
             // Never let a bubble (hovered, grown or dragged) cover the photo.
             if (n.appear >= 1) {
@@ -279,8 +283,12 @@
 
     // Pushes a node box (with room for the hover scale) out of the photo circle.
     var coreEl = stage.querySelector('.orbit-core');
+    function coreRadius() {
+        return coreEl ? coreEl.offsetWidth / 2 + 5 : size * 0.27;
+    }
+
     function keepOffCore(x, y, n, anchorY, c) {
-        var R = (coreEl ? coreEl.offsetWidth / 2 : size * 0.27) + 12;
+        var R = coreRadius() + 12;
         var grow = 1.18;
         var hw = (n.w * grow) / 2;
         var top = y - anchorY * grow;
@@ -317,6 +325,42 @@
         var dx = bx - ax;
         var dy = by - ay;
         return { ax: ax, ay: ay, cx: mx - dy * bend, cy: my + dx * bend, bx: bx, by: by };
+    }
+
+    // Where a wire leaving node n towards (px, py) meets the edge of the bubble,
+    // so wires stop at the bubble instead of running underneath it.
+    function edgeOf(n, px, py) {
+        var dx = px - n.x;
+        var dy = py - n.y;
+        var d = Math.hypot(dx, dy) || 1;
+        var ux = dx / d;
+        var uy = dy / d;
+        var gap = 3;
+        if (n.ring === 'outer') {
+            var icon = n.iconR * (1 + 0.14 * n.hover) + gap;
+            return { x: n.x + ux * icon, y: n.y + uy * icon };
+        }
+        var hw = n.w / 2 + gap;
+        var hh = n.h / 2 + gap;
+        var k = Math.min(Math.abs(ux) > 1e-6 ? hw / Math.abs(ux) : Infinity, Math.abs(uy) > 1e-6 ? hh / Math.abs(uy) : Infinity);
+        return { x: n.x + ux * k, y: n.y + uy * k };
+    }
+
+    // Curve between two nodes (or the core and a node), trimmed to their edges.
+    function wire(a, b, bend, c) {
+        var q = curve(a ? a.x : c, a ? a.y : c, b.x, b.y, bend);
+        var start;
+        if (a) {
+            start = edgeOf(a, q.cx, q.cy);
+        } else {
+            var R = coreRadius() + 6;
+            var dx = q.cx - c;
+            var dy = q.cy - c;
+            var d = Math.hypot(dx, dy) || 1;
+            start = { x: c + (dx / d) * R, y: c + (dy / d) * R };
+        }
+        var end = edgeOf(b, q.cx, q.cy);
+        return { ax: start.x, ay: start.y, cx: q.cx, cy: q.cy, bx: end.x, by: end.y };
     }
 
     function pointOn(q, p) {
@@ -371,7 +415,7 @@
         crossLinks.forEach(function (l) {
             var active = l.a.hovered || l.b.hovered;
             var alpha = Math.min(l.a.appear, l.b.appear) * (active ? 0.8 : anyHover ? 0.08 : 0.26);
-            var q = curve(l.a.x, l.a.y, l.b.x, l.b.y, 0.18);
+            var q = wire(l.a, l.b, 0.18, c);
             ctx.setLineDash([3, 6]);
             ctx.lineDashOffset = reduceMotion ? 0 : -t * 14;
             ctx.lineWidth = active ? 1.4 : 1;
@@ -387,7 +431,7 @@
         nodes.forEach(function (n, i) {
             n.hover += ((n.hovered ? 1 : 0) - n.hover) * 0.15;
             var color = palette[n.colorIndex];
-            var q = curve(c, c, n.x, n.y, i % 2 ? 0.14 : -0.14);
+            var q = wire(null, n, i % 2 ? 0.14 : -0.14, c);
             var base = anyHover && !n.hovered ? 0.14 : 0.45;
             var alpha = n.appear * (base + n.hover * 0.55);
 
@@ -410,7 +454,7 @@
             if (!reduceMotion && n.appear > 0.9) {
                 n.packet = (n.packet + dt * n.packetSpeed * (1 + n.hover)) % 1;
                 // Packets travel outwards from the core to the tools and certifications.
-                drawPacket(q, 0.25 + n.packet * 0.75, color, 2 + n.hover);
+                drawPacket(q, n.packet, color, 2 + n.hover);
             }
         });
         ctx.setLineDash([]);
